@@ -1925,9 +1925,9 @@ export class AppComponent implements OnInit {
       return;
     }
 
-    // Sanitizar el nodo clonado eliminando scripts, iframes y handlers de eventos inline
+    // Sanitizar el nodo clonado eliminando scripts, iframes, botones de acción y handlers inline
     const clonedEl = el.cloneNode(true) as HTMLElement;
-    clonedEl.querySelectorAll('script, iframe, object, embed, link[rel="import"]').forEach(node => node.remove());
+    clonedEl.querySelectorAll('script, iframe, object, embed, link[rel="import"], button, .no-pdf').forEach(node => node.remove());
     clonedEl.querySelectorAll('*').forEach(node => {
       Array.from(node.attributes).forEach(attr => {
         if (attr.name.toLowerCase().startsWith('on') || attr.value.toLowerCase().includes('javascript:')) {
@@ -1946,19 +1946,23 @@ export class AppComponent implements OnInit {
           <style>
             * { box-sizing: border-box; font-family: 'Manrope', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif !important; }
             body { margin: 0; padding: 24px; background: #fff; color: #1e293b; font-size: 12px; }
-            .preview-brand-row { display: flex; justify-content: space-between; align-items: flex-start; border-bottom: 2px solid #0ea5e9; padding-bottom: 14px; margin-bottom: 16px; }
-            .preview-cai-box { background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px; padding: 12px 14px; margin-bottom: 14px; font-size: 11px; line-height: 1.6; color: #334155; }
-            .preview-client-box { background: #fff; border: 1px solid #e5e7eb; border-radius: 8px; padding: 12px 14px; margin-bottom: 14px; }
-            .preview-note-box { background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px; padding: 9px 12px; margin-bottom: 14px; font-size: 10.5px; line-height: 1.45; color: #334155; }
+            .preview-brand-row { display: flex; justify-content: space-between; align-items: flex-start; border-bottom: 2px solid #0ea5e9; padding-bottom: 14px; margin-bottom: 16px; break-inside: avoid; page-break-inside: avoid; }
+            .preview-cai-box { background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px; padding: 12px 14px; margin-bottom: 14px; font-size: 11px; line-height: 1.6; color: #334155; break-inside: avoid; page-break-inside: avoid; }
+            .preview-client-box { background: #fff; border: 1px solid #e5e7eb; border-radius: 8px; padding: 12px 14px; margin-bottom: 14px; break-inside: avoid; page-break-inside: avoid; }
+            .preview-note-box { background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px; padding: 9px 12px; margin-bottom: 14px; font-size: 10.5px; line-height: 1.45; color: #334155; break-inside: avoid; page-break-inside: avoid; }
             .preview-table { width: 100%; border-collapse: collapse; margin-bottom: 14px; font-size: 11.5px; }
+            .preview-table thead { display: table-header-group; }
+            .preview-table tr { break-inside: avoid; page-break-inside: avoid; }
             .preview-table th { background: #f8fafc; border-bottom: 1.5px solid #cbd5e1; padding: 8px 6px; text-align: left; font-size: 11px !important; font-weight: 700 !important; color: #475569 !important; }
             .preview-table td { padding: 8px 6px; border-bottom: 1px solid #f1f5f9; font-size: 11.5px; }
-            .preview-summary { margin-left: auto; width: 250px; display: grid; gap: 5px; border-top: 1px solid #cbd5e1; padding-top: 10px; }
+            .preview-summary { margin-left: auto; width: 250px; display: grid; gap: 5px; border-top: 1px solid #cbd5e1; padding-top: 10px; break-inside: avoid; page-break-inside: avoid; }
             .preview-summary-row { display: flex; justify-content: space-between; font-size: 11.5px; color: #475569; }
             .preview-summary-total { display: flex; justify-content: space-between; font-size: 14px; font-weight: 800; border-top: 2px solid #0f172a; padding-top: 6px; margin-top: 4px; color: #0f172a; }
-            .preview-footer-words { background: #f8fafc; border: 1px dashed #cbd5e1; padding: 10px 14px; border-radius: 8px; margin-top: 14px; font-size: 11px; }
+            .preview-footer-words { background: #f8fafc; border: 1px dashed #cbd5e1; padding: 10px 14px; border-radius: 8px; margin-top: 14px; font-size: 11px; break-inside: avoid; page-break-inside: avoid; }
             .badge-cotizacion { background: #f3e8ff; color: #7e22ce; border: 1px solid #e9d5ff; padding: 3px 7px; border-radius: 4px; font-size: 10px; font-weight: 700; display: inline-block; }
-            .factura-paper-sheet { position: relative !important; overflow: hidden !important; }
+            .badge-success { background: #dcfce7; color: #15803d; padding: 4px 8px; border-radius: 12px; font-size: 10px; font-weight: 700; }
+            .badge-pending { background: #fef3c7; color: #b45309; padding: 4px 8px; border-radius: 12px; font-size: 10px; font-weight: 700; }
+            .factura-paper-sheet { position: relative !important; overflow: visible !important; }
             .watermark-anulada { position: absolute !important; top: 48% !important; left: 50% !important; transform: translate(-50%, -50%) rotate(-28deg) !important; pointer-events: none !important; user-select: none !important; display: flex !important; align-items: center !important; justify-content: center !important; border: 8px solid rgba(220, 38, 38, 0.35) !important; border-radius: 18px !important; padding: 16px 52px !important; background: rgba(254, 226, 226, 0.15) !important; z-index: 99 !important; -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
             .watermark-anulada span { font-family: 'Manrope', sans-serif !important; font-size: 78px !important; font-weight: 900 !important; color: rgba(220, 38, 38, 0.32) !important; letter-spacing: 0.18em !important; text-transform: uppercase !important; line-height: 1 !important; }
             @page { margin: 12mm; size: auto; }
@@ -1989,22 +1993,119 @@ export class AppComponent implements OnInit {
       return;
     }
 
+    let wrapper: HTMLDivElement | null = null;
+
     try {
       this.notificarInfo('Generando PDF', 'Preparando documento con calidad de impresión...');
 
-      const canvas = await html2canvas(el, {
+      const exportWidthPx = 760;
+      wrapper = document.createElement('div');
+      wrapper.style.position = 'fixed';
+      wrapper.style.left = '-99999px';
+      wrapper.style.top = '0';
+      wrapper.style.width = `${exportWidthPx}px`;
+      wrapper.style.background = '#ffffff';
+      wrapper.style.zIndex = '-1';
+      wrapper.style.pointerEvents = 'none';
+      wrapper.style.margin = '0';
+      wrapper.style.padding = '0';
+
+      const clonedEl = el.cloneNode(true) as HTMLElement;
+      clonedEl.removeAttribute('id');
+      clonedEl.querySelectorAll('.no-pdf, button').forEach(node => node.remove());
+      clonedEl.style.width = '100%';
+      clonedEl.style.maxWidth = 'none';
+      clonedEl.style.maxHeight = 'none';
+      clonedEl.style.height = 'auto';
+      clonedEl.style.margin = '0';
+      clonedEl.style.boxShadow = 'none';
+      clonedEl.style.border = 'none';
+      clonedEl.style.borderRadius = '0';
+      clonedEl.style.padding = '16px 20px';
+      clonedEl.style.background = '#ffffff';
+      clonedEl.style.overflow = 'hidden';
+      clonedEl.style.fontFamily = "'Manrope', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif";
+
+      wrapper.appendChild(clonedEl);
+      document.body.appendChild(wrapper);
+
+      if ((document as any).fonts?.ready) {
+        await (document as any).fonts.ready;
+      }
+
+      const imgs = Array.from(clonedEl.querySelectorAll('img'));
+      await Promise.all(imgs.map(img => {
+        if (img.complete) return Promise.resolve();
+        return new Promise<void>(resolve => {
+          const timer = setTimeout(resolve, 1500);
+          img.onload = () => { clearTimeout(timer); resolve(); };
+          img.onerror = () => { clearTimeout(timer); resolve(); };
+        });
+      }));
+      await new Promise(resolve => requestAnimationFrame(() => resolve(null)));
+
+      const pdf = new jsPDF('p', 'mm', 'a4');
+      const pageWidthMm = pdf.internal.pageSize.getWidth();
+      const pageHeightMm = pdf.internal.pageSize.getHeight();
+      const marginXMm = 10;
+      const marginYMm = 10;
+      const contentWidthMm = pageWidthMm - marginXMm * 2;
+      const contentHeightMm = pageHeightMm - marginYMm * 2;
+
+      const elWidthPx = clonedEl.offsetWidth || exportWidthPx;
+      const elHeightPx = clonedEl.scrollHeight;
+      const pxPerMm = elWidthPx / contentWidthMm;
+      const maxPageHeightPx = contentHeightMm * pxPerMm;
+
+      const pageSlices = this.calcularCortesPaginaPDF(clonedEl, elHeightPx, maxPageHeightPx);
+
+      const canvas = await html2canvas(clonedEl, {
         scale: 2,
         useCORS: true,
         logging: false,
-        backgroundColor: '#ffffff'
+        backgroundColor: '#ffffff',
+        scrollX: 0,
+        scrollY: 0,
+        width: elWidthPx,
+        height: elHeightPx,
+        windowWidth: exportWidthPx,
+        windowHeight: elHeightPx,
+        onclone: (_clonedDoc: Document, clonedNode: HTMLElement) => {
+          const parent = clonedNode.parentElement;
+          if (parent) {
+            parent.style.position = 'absolute';
+            parent.style.left = '0px';
+            parent.style.top = '0px';
+          }
+        }
       });
 
-      const imgData = canvas.toDataURL('image/png');
-      const pdf = new jsPDF('p', 'mm', 'a4');
-      const pdfWidth = pdf.internal.pageSize.getWidth();
-      const pdfHeight = (canvas.height * pdfWidth) / canvas.width;
+      const scaleY = canvas.height / elHeightPx;
 
-      pdf.addImage(imgData, 'PNG', 0, 0, pdfWidth, pdfHeight);
+      pageSlices.forEach((slice, index) => {
+        const srcY = Math.max(0, Math.round(slice.startPx * scaleY));
+        const srcH = Math.min(canvas.height - srcY, Math.round((slice.endPx - slice.startPx) * scaleY));
+        if (srcH <= 0) return;
+
+        const pageCanvas = document.createElement('canvas');
+        pageCanvas.width = canvas.width;
+        pageCanvas.height = srcH;
+        const ctx = pageCanvas.getContext('2d');
+        if (ctx) {
+          ctx.fillStyle = '#ffffff';
+          ctx.fillRect(0, 0, pageCanvas.width, pageCanvas.height);
+          ctx.drawImage(canvas, 0, srcY, canvas.width, srcH, 0, 0, canvas.width, srcH);
+        }
+
+        const sliceImgData = pageCanvas.toDataURL('image/png');
+        const sliceHeightMm = (srcH / scaleY) / pxPerMm;
+
+        if (index > 0) {
+          pdf.addPage();
+        }
+        pdf.addImage(sliceImgData, 'PNG', marginXMm, marginYMm, contentWidthMm, sliceHeightMm);
+      });
+
       pdf.save(nombreArchivo);
 
       Swal.close();
@@ -2012,7 +2113,95 @@ export class AppComponent implements OnInit {
     } catch (err: any) {
       Swal.close();
       this.notificarError('Error al crear PDF', 'No se pudo generar el archivo PDF: ' + (err?.message || 'Error inesperado'));
+    } finally {
+      if (wrapper && wrapper.parentNode) {
+        wrapper.parentNode.removeChild(wrapper);
+      }
     }
+  }
+
+  /**
+   * Calcula los cortes verticales de página en píxeles CSS respetando filas de tablas
+   * y bloques de resumen/pie para evitar cortar texto por la mitad al exportar a PDF.
+   */
+  private calcularCortesPaginaPDF(
+    rootEl: HTMLElement,
+    totalHeightPx: number,
+    maxPageHeightPx: number
+  ): { startPx: number; endPx: number }[] {
+    if (totalHeightPx <= maxPageHeightPx) {
+      return [{ startPx: 0, endPx: totalHeightPx }];
+    }
+
+    const rootRect = rootEl.getBoundingClientRect();
+    const blocks: { top: number; bottom: number }[] = [];
+
+    const pushRange = (top: number, bottom: number) => {
+      const clampedTop = Math.max(0, top);
+      const clampedBottom = Math.min(totalHeightPx, bottom);
+      if (clampedBottom > clampedTop) {
+        blocks.push({ top: clampedTop, bottom: clampedBottom });
+      }
+    };
+
+    Array.from(rootEl.children).forEach(child => {
+      const style = window.getComputedStyle(child);
+      if (style.display === 'none' || style.position === 'absolute') return;
+
+      const table = child.querySelector('.preview-table');
+      if (table) {
+        const heading = child.firstElementChild;
+        const thead = table.querySelector('thead');
+        if (heading && !heading.matches('table') && thead) {
+          const hRect = heading.getBoundingClientRect();
+          const thRect = thead.getBoundingClientRect();
+          pushRange(hRect.top - rootRect.top, thRect.bottom - rootRect.top);
+        } else if (thead) {
+          const thRect = thead.getBoundingClientRect();
+          pushRange(thRect.top - rootRect.top, thRect.bottom - rootRect.top);
+        }
+        table.querySelectorAll('tbody tr').forEach(tr => {
+          const r = tr.getBoundingClientRect();
+          pushRange(r.top - rootRect.top, r.bottom - rootRect.top);
+        });
+      } else {
+        const r = child.getBoundingClientRect();
+        pushRange(r.top - rootRect.top, r.bottom - rootRect.top);
+      }
+    });
+
+    blocks.sort((a, b) => a.top - b.top);
+
+    const contentBottomPx = blocks.length > 0 ? Math.max(...blocks.map(b => b.bottom)) : totalHeightPx;
+    const pages: { startPx: number; endPx: number }[] = [];
+    let currentStart = 0;
+    let lastSafeEnd = 0;
+
+    for (const b of blocks) {
+      if (b.bottom <= currentStart) continue;
+
+      if (b.bottom - currentStart > maxPageHeightPx && lastSafeEnd > currentStart) {
+        const cutY = b.top > lastSafeEnd ? Math.floor((lastSafeEnd + b.top) / 2) : lastSafeEnd;
+        pages.push({ startPx: currentStart, endPx: cutY });
+        currentStart = cutY;
+      }
+
+      while (b.bottom - currentStart > maxPageHeightPx) {
+        const forcedEnd = Math.min(totalHeightPx, currentStart + maxPageHeightPx);
+        pages.push({ startPx: currentStart, endPx: forcedEnd });
+        currentStart = forcedEnd;
+      }
+
+      lastSafeEnd = Math.max(lastSafeEnd, b.bottom);
+    }
+
+    while (currentStart < contentBottomPx) {
+      const nextEnd = Math.min(totalHeightPx, currentStart + maxPageHeightPx);
+      pages.push({ startPx: currentStart, endPx: nextEnd });
+      currentStart = nextEnd;
+    }
+
+    return pages.length > 0 ? pages : [{ startPx: 0, endPx: totalHeightPx }];
   }
 
   resetearNuevaFactura(tipo: 'Factura' | 'Cotizacion' = 'Cotizacion') {
